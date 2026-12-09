@@ -144,7 +144,7 @@ function render(){
   if(st.ok) return riddle(n,pos,rd,st);
   view.innerHTML=`${steps(0)}<h1>O teu desafio</h1>
    <p class="task">${esc(ch)}</p>${drink(ch)}
-   <form id="f"><label class="note" for="pin">Cumpriste? Chama alguém do carro para confirmar o desafio.</label>
+   <form id="f"><label class="note" for="pin">Para cumprir: grava um vídeo ou chama alguém do carro para ver. Depois, alguém do carro confirma com o código.</label>
    <input id="pin" inputmode="numeric" autocomplete="off" placeholder="Código do desafio n.º ${ci+1}" maxlength="8">
    <button>Confirmar desafio</button><p class="msg" id="msg"></p></form>`;
   document.getElementById("f").onsubmit=e=>{e.preventDefault();
