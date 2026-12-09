@@ -46,6 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pos{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}
 .pos span{width:38px;height:46px;border-radius:8px;border:2px dashed var(--line);display:grid;place-items:center;font:20px "Archivo Black",sans-serif}
 .pos span.hit{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.reward{font:clamp(22px,6vw,28px)/1.25 "Archivo Black",sans-serif;text-align:center;margin:14px 0 12px;padding:18px 16px;border:2px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,transparent);text-wrap:balance}
 .foot{color:#fff;opacity:.8;font-size:13px;text-align:center;margin-top:16px}
 </style>
 <main class="wrap">
@@ -58,72 +59,40 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <p class="note">Lê o QR code que está dentro do envelope debaixo do teu banco para abrires o teu desafio.</p>
     </div>
   </div>
-  <p class="foot">Desafio → alguém do carro confirma → charada → letra do nome</p>
+  <p class="foot">Desafio → alguém do carro confirma → charada → letra ou pista do nome</p>
 </main>
 <script>
 {
 const N_LET=6;
-const CODE_H=["mde5fbznct", "239pmbr197w", "241vkpwanb5", "34iosi0t5y", "9h4t5rx5lk", "klu5rcpd15", "28929v0jhxv", "2947jaunsmo", "18xu9nsvlzd", "8f4nk765ei", "10jc3w77omt", "xb7hd0eezj", "1kiuzv1670t", "24lyk7y9fqr", "i0ndmpf2e", "12yl31tupbm", "17nlt5xlbzs", "yzbvsnmjb6", "eryjo6xdf0", "w31qx33bcr", "27ukr6j5shk", "fawf9usnlu", "nolzu1zj57", "82yz1j9gbn", "269zbsdd3z5", "1b7uz8r3jn1", "2610r2zs5no", "217e4o0opfd", "25oxarew2xc", "uhh0b5gjor", "1oq3x4qz2qe", "19p9fwkxzmx", "f74gtx38r", "18ahuc85ztm", "kz0aobhtar", "1z0qzy24qwi", "huhdkab8w", "1me8udv5yay", "2fu22aogarx", "1bvq9q09vip"];
+const CODE_H=["mde5fbznct", "239pmbr197w", "241vkpwanb5", "34iosi0t5y", "9h4t5rx5lk", "klu5rcpd15", "28929v0jhxv", "2947jaunsmo", "18xu9nsvlzd", "8f4nk765ei", "10jc3w77omt", "xb7hd0eezj", "1kiuzv1670t"];
 const HS=["1v4kgundqma","1t1hrobvons","lmk033t9ty","24si0gd0h3q","17ngaq0eb36","mr65yuega2","vqku94qzm5","26ivm4wmiqg","amip764eyj","jayy3auoje","crlob3zkkg","s7lze0xh28","206s5ww5hr2","2updf6vrpw","1qrbvcxsm6r","1o9fibl4lye","1mwlke7fw6r","wx4evqecmb","12l2ccohp8v","26flf1lnzk3","14u9xubb8yl","1q62dmhhzl4","4ax0njb8c1","1f2017ae5fa","fspwbupmp8","17rqbingxdv","y816dyrpx6","1j93q7zvsg0","1b3q2hvnio1","ic6bdr5ucp","2gnbzk9x1bj","36qtkpzyho","18gtdckbi36","1ltobt2a72k","1ibi67fmln4","97eqnkuopj","20ros1bv3t7","10ialmkdxch","1aue85qmcr6","2db2xww5sod","ebvhk3p62","kzkd8z4vmm","22xkumu4t49","pqz0a6mrdm","9zla0juwck","13pxrj0kwfd","1ync9dbem4t","1tv6bl0uo2y","edk6t9bpx1","1nhrp7v54i","21i7knrb5xk","7l5ata6et4","roxscun67e","1o2skl9wble","yoeqqvxjum","xv86st3eax","225mr2dr7l7","udz05d2wsa","gh0uabt981","22tnfowddno","1dtticm5i2y","2b0w9kvg7la","19m0rurjpp2","hiz2jccddc","l3xehlkvbl","180j9cy0x0x","20sosk14ywn","65bsw3ocrj","xrbdv92ddv","27ijv62evw3","15veb34tifr","12c07ar8yyn","11a08fr9ajv","87cfor5spx","dvchn54ozr","17gx9174lt4","1sixub2fxsu","10m912olft5","zpdzdzp3jw","1zemyg86wn4","n08zzo655h","1s2umay7nex","18r2ph7tcsh","bevrr0kozu","6znpf3vndp","1erei3o3yv3","1gw5yse1w82","117gpa7tig4","2dyjf3g8xyp","yjdt5bbiy0","1u94ybykn72","xrud3otbb0","2bioqsycjy1","55hlyo6vqs","6m7wllwulx","m8n9t87mic","2ac4cupc10z","11bt168qaxo","1dgjar4kbg2","10cgaomm0y7"];
 const h=(s,seed=7)=>{let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
 
 const CH=[
-"Bebe 2 penáltis de cerveja sem pousar o copo.",
-"Faz alguém do carro dizer a palavra «batina» sem lha pedires diretamente.",
-"Canta o refrão de uma música da Queima para a tua mesa.",
-"Tira uma selfie com 5 pessoas de mesas diferentes.",
-"Faz um brinde ao carro com um discurso de 15 segundos.",
-"Consegue que alguém do carro te assine um guardanapo.",
-"Imita um professor até a tua mesa adivinhar quem é.",
-"Põe a tua mesa inteira a gritar o grito do curso.",
-"Faz alguém do carro rir em 30 segundos.",
-"Brinda com alguém de outra mesa que ainda não conheças.",
-"Descobre o curso de 3 pessoas do carro.",
-"Pedra-papel-tesoura à melhor de 3 com quem está à tua esquerda: quem perder bebe um penálti.",
-"Faz alguém do carro dizer «Coimbra tem mais encanto».",
-"Diz 3 vezes seguidas sem te enganar: «O rato roeu a rolha da garrafa do rei da Rússia».",
-"Convence alguém de outra mesa a trocar de lugar contigo durante 2 minutos.",
-"Dança 10 segundos de pé ao lado da tua mesa, com música escolhida pela mesa.",
-"Bebe um penálti de braço dado com alguém do carro.",
-"Faz alguém do carro dizer «Feliz Natal».",
-"Conta uma piada à mesa: pelo menos uma pessoa tem de rir.",
-"Inventa um aperto de mão secreto e faz-o com 5 pessoas.",
-"Faz alguém do carro dizer uma palavra em inglês sem lha pedires.",
-"Junta 4 pessoas de mesas diferentes para um brinde coletivo.",
-"Diz o nome de 5 cadeiras do teu curso em 10 segundos.",
-"Fala só em inglês durante 3 minutos.",
-"Faz uma declaração de amor dramática ao copo da pessoa ao teu lado.",
-"Faz alguém do carro dizer «praxe».",
-"Bebe 2 penáltis: um à tua escolha e outro escolhido pela mesa.",
-"Escreve um verso de 2 linhas sobre o carro e lê-o em voz alta.",
-"Consegue que alguém do carro te faça um elogio.",
-"Dá high-five a 10 pessoas em 1 minuto.",
-"Imita um animal até a tua mesa adivinhar qual é.",
-"Faz alguém do carro dizer «Queima».",
-"Diz o alfabeto ao contrário, de Z até P, sem te enganares.",
-"Fica em pose de estátua 30 segundos enquanto a mesa te tenta fazer rir.",
-"Bebe um penálti com a mão que não usas.",
-"Faz alguém do carro dizer o nome de um filme de Natal.",
-"Inventa um grito para o carro e põe 3 pessoas a gritá-lo contigo.",
-"Faz um pedido de casamento falso a alguém da mesa, com um guardanapo como anel.",
-"Faz alguém do carro dizer «logótipo».",
-"Organiza um comboio à volta da mesa com pelo menos 4 pessoas."];
+"Competição de penáltis contra alguém do carro.",
+"Jogo do odd contra o Pinto (de 1 a 5): se o Pinto perder, bebe um penálti.",
+"Faz o hat trick.",
+"Pede alguém do sexo oposto em casamento.",
+"Bebe um penálti sem usar as mãos.",
+"Pedra-papel-tesoura com outra pessoa: quem perder bebe um penálti. Só é validado depois de o penálti ser bebido.",
+"Penálti em cadeia com mais duas pessoas.",
+"Convence pelo menos 6 pessoas a fazerem um penálti de grupo.",
+"Escolhe um parceiro de copo: até ao fim do jantar, sempre que bebes, ele também bebe. Para validar, bebem os dois um penálti.",
+"Tira uma selfie com um empregado de mesa.",
+"Come o jantar inteiro só com a faca: dá o teu garfo a alguém do carro.",
+"Bebe um penálti com alguém da mesa oposta (não pode ser da mesma fila), cada um no seu lugar.",
+"Bebe 2 penáltis."
+];
 
-/* charadas por posição da letra: [texto, pista, hashes das respostas aceites] */
-const RD=[
- [["Rolo pela mesa e decido o teu destino com um número de 1 a 6.","Usa-se nos jogos de tabuleiro.",["1s0m9dacbfd"]],
-  ["Sou o departamento onde as noites se passam a compilar código.","Fica no Polo II e tem três letras.",["1hndmnqqhxh","16vzqbe5x4l"]]],
- [["Fico lá em cima, onde mora a Universidade; o meu contrário é a Baixa.","Sobe-se pelas Escadas Monumentais.",["evx0ssp80e","1poaq85kctv","2dabybgt0d4"]],
-  ["Sou o que bebe quem já bebeu penáltis a mais.","Sai da torneira.",["1wl9ncfwgsu"]]],
- [["Andamos de capa e batina, com guitarras e pandeiretas, a cantar de mesa em mesa.","Estudantina, Feminina, Académica… somos uma ___.",["94mr7ujvsv","20iqsuey51a"]],
-  ["Sou de pedra, tenho relógio e o meu sino chama-se Cabra.","Vês-me de quase toda a cidade.",["1vwin3fbmpr","11a890dfb7y","24myvg66la9"]]],
- [["Um 10 já me chega: sou o que todos querem ver na pauta.","O contrário de chumbado.",["23npetpi3l7","la2x80aotb","2y8z1iuzi8","usdk64ycba"]],
-  ["Sou a casa dos estudantes de Coimbra e a minha sigla tem três letras.","Também é o nome de um clube de futebol.",["t043hkmeel","1m25cnkhh10","1fllmiqch5k","2ahnu65y243"]]],
- [["Canto-me de noite nas escadas da Sé Velha e abro a Queima das Fitas.","Monumental, de capas pelos ombros.",["iujsst473a","1qnk0xjy9xd"]],
-  ["Sou Velha ou sou Nova, mas sou sempre catedral em Coimbra.","Só tenho duas letras.",["kgx97ngrt3","jjt3d9tpdx","250k9waxrnh","vh67gx66ds"]]],
- [["Venho depois da sexta e antes da ressaca de domingo.","Dia de jantares e saídas.",["1du3o3h0rta"]],
-  ["Sou o 10 dito por extenso: nem bom nem mau, mas chego.","Na escala antiga vem antes de «Bom».",["1e4qaxdq7h4"]]]];
+/* recompensas: [charada, pista, tipo L=letra E=enigma G=pista do nome, [[hash da resposta, conteúdo cifrado]]] */
+const RW=[["Tenho seis caras e nenhuma boca; quando caio, decido quem avança.", "Usa-se nos jogos de tabuleiro.", "L", [["1s0m9dacbfd", "jw=="], ["dej10fnqg9", "Dg=="]]], ["Sou três letras onde o café acaba antes das entregas e o código nunca compila à primeira.", "Fica no Polo II e é a casa de LEI.", "L", [["1hndmnqqhxh", "TA=="], ["16vzqbe5x4l", "2A=="]]], ["Todos sobem até mim para aprender e só descem para festejar; a minha irmã de baixo tem nome oposto.", "Sobe-se pelas Escadas Monumentais.", "L", [["evx0ssp80e", "mw=="], ["1poaq85kctv", "Ww=="], ["2dabybgt0d4", "1Q=="]]], ["Sou o penálti que ninguém pede às dez da noite, mas que todos imploram às três da manhã.", "Sai da torneira.", "L", [["1wl9ncfwgsu", "MA=="]]], ["Andamos em bando de capa negra; não somos corvos, mas fazemos barulho à noite com cordas.", "Estudantina, Feminina, Académica… somos uma ___.", "L", [["94mr7ujvsv", "6g=="], ["20iqsuey51a", "OQ=="]]], ["Acordo a cidade inteira, mas quem fala por mim é uma Cabra.", "Vês-me de quase toda a cidade.", "L", [["1vwin3fbmpr", "2w=="], ["11a890dfb7y", "WA=="], ["24myvg66la9", "cw=="]]], ["Sou cantada de madrugada e no fim ninguém aplaude: só se ouvem tosses.", "Monumental, nas escadas da Sé Velha.", "L", [["iujsst473a", "lw=="], ["1qnk0xjy9xd", "oQ=="]]], ["Sou o dia em que os jantares acabam tarde e as aulas não existem; a seguir a mim vem o arrependimento.", "Dia de jantares e saídas.", "L", [["1du3o3h0rta", "nQ=="]]], ["Basta-me um dez para existir, mas há quem precise de três épocas para me encontrar.", "O contrário de chumbado.", "E", [["23npetpi3l7", "2Kc47njmO4Oboc7+BLGA0e/88df8O4a+deAF41tUK2XV28X/5ATQ7guvZvCRonN/AfTxNCo4qTZiRg=="], ["la2x80aotb", "EIqm8+/0SUHr9owlsD9v8wM3S1YvW4mK3knceWhcU1ghvTffnP5DGDE7kQjSuq5OOn1EoWSdAXpOkw=="], ["2y8z1iuzi8", "aRM3IF9QY05Rftw2RIDRekS7qOCYiGtg/Q2QCXjuGs5sLEascdDtLREQntM95x2L4RUwTHES6/BNeg=="], ["usdk64ycba", "VujHUUsueJiiSu8YMJ6EqFxtwKjWveZqCLO12W5I8nZ28jhiQq1XvDxVmrDAofjnxR3lcdSd1+Kd6Q=="]]], ["Tenho três letras, duas iguais, e sou mais velha do que quase todos os clubes do país.", "Também é o nome de um clube de futebol.", "G", [["t043hkmeel", "aBSqqGdRCPg2P8wRHPmer4kMyaA="], ["1m25cnkhh10", "BSUnqMwevNJktGEW1BSpq+liGcM="], ["1fllmiqch5k", "oatdnZbf92V+sqG8M0SMSl6SHg8="], ["2ahnu65y243", "bAo6jok4CQNkvhpcIBtXKgVu9bw="]]], ["Sou curta no nome mas longa na idade, e tenho uma irmã mais nova do outro lado da Alta.", "Só tenho duas letras.", "G", [["kgx97ngrt3", "wAoj94IAUFKdVaHaWvDPlAGKw2zapHA9WUSpBQCRrzjFyVZ7ikEVTk6GR0n3910C"], ["250k9waxrnh", "jzHh6vgsK3T6lHN+pcuoKO/kFAqPEZ9m41JBiCKR1Pnjd5KL+q7EldHVFcHmHMQc"], ["vh67gx66ds", "hAo2N4GjFtWpfIdoEbR7vTDnBLlwMs9JzdSRhO62k6VUje0lY8v2APHCnXdlD90e"]]], ["Sou o que chega para passar, mas nunca para impressionar os pais.", "Na escala antiga vem antes de «Bom».", "G", [["1e4qaxdq7h4", "X+NhAMWRINd+dJXLWOfYqrzjX4x0Yq67tejPPAWJ9UbA2rE="]]], ["Sou negra, vou aos ombros e rasgam-me quando há amor.", "Anda sempre com a batina.", "G", [["1gqkhhqxh52", "HLlYgjqO+IwKDjxq+hfBAqdoTkktSOgKOdxu7eOP+o1Ycebch2O2O99M93UeGlTd"], ["1ve3787shun", "zGiNqi48hD8Qipj3lKZWxwpESoFbyfBrzaoMruvErLi30MMeX4LnLtT+ulYmDplf"], ["1625y9yeydf", "rWOVE6Cjm7bu+6F1MMB2J9dSR9tjOazaWQFzyEA8m4wl3zeR4CnQXZDhph/iTc7z"]]], ["Corro por Coimbra sem nunca sair do sítio e já fui cantado em mil fados.", "É o rio da cidade.", "G", [["3xdukrbui8", "zRWLIyrzPDNymfsiHTYJgMrmoScxtqXgX2XuZqv8YKL0tSZj1msyf1SgmgkGiB2gkVRyl8C/Zliwehg19jvRAf9Z0WiRooQfwhhMhKODz6cL"], ["1c61f9b1vk0", "ZyYjZZfPR7Uoq0/v4U+G7P1+tVElVqERdh2B7Ap79qNBECdz73b50z6nMWQUQ6JIjPvo0+qTUQNIyGVM951v/ngpNrWiH9Osqfb399qGRivi"]]], ["Chego em maio com cartolas, fitas e bengalas, e ardem fitas por mim.", "Das Fitas.", "G", [["1qlc6m04exs", "ZfCuvqfFQg99DO+3QM8oETgmoJ8JuPN18dqugCxxZNmPsPM="], ["2adg35we8qs", "JQmhYjD6ChXhXFeM4SEX0z93s3V1W2wPs1NpU2JzEPVxwm0="]]]];
+/* recompensa de cada envelope (envelope n -> A[n-1]) */
+const A=[5, 2, 6, 14, 7, 4, 0, 8, 5, 7, 4, 1, 8, 0, 6, 3, 2, 8, 9, 7, 0, 3, 6, 2, 4, 1, 12, 9, 3, 4, 7, 0, 1, 3, 4, 6, 13, 2, 7, 1, 5, 11, 8, 2, 4, 7, 5, 0, 6, 1, 8, 4, 5, 2, 3, 1, 6, 13, 4, 0, 2, 3, 8, 1, 5, 2, 6, 0, 11, 7, 5, 12, 6, 10, 0, 4, 3, 7, 10, 1, 5, 14, 2, 4, 12, 6, 0, 8, 9, 3, 13, 10, 1, 11, 14, 3, 0, 5, 7, 2];
+/* desafio de cada envelope (envelope n -> CA[n-1]) */
+const CA=[4,2,1,9,7,11,6,12,5,8,3,7,12,0,11,5,7,2,6,8,0,5,4,12,10,0,6,8,7,11,2,0,3,8,5,12,9,0,7,2,8,5,10,9,11,8,6,4,2,5,3,7,6,2,1,11,7,12,6,8,5,0,11,12,6,5,0,11,12,6,1,7,2,12,0,5,8,7,6,11,12,0,7,5,2,10,8,6,11,1,10,8,12,2,0,4,3,9,2,11];
+const ks=(a,j)=>parseInt(h(a+"|"+j,29).slice(0,4),36)&255;
+const dec=(c,a)=>{try{const b=Uint8Array.from(atob(c),(x,j)=>x.charCodeAt(0)^ks(a,j));return new TextDecoder().decode(b)}catch(e){return""}};
 
 const view=document.getElementById("view"), seal=document.getElementById("seal");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -131,17 +100,17 @@ const KEY="envq-";
 const load=n=>{try{return JSON.parse(localStorage.getItem(KEY+n))||{}}catch(e){return{}}};
 const save=(n,o)=>{try{localStorage.setItem(KEY+n,JSON.stringify(o))}catch(e){}};
 const steps=k=>`<ul class="steps">${[0,1,2].map(i=>`<li class="${i<=k?"on":""}"></li>`).join("")}</ul>`;
-const drink=t=>/penálti/.test(t)?`<p class="note">Não bebes? Troca por sumo ou água, vale igual.</p>`:"";
+const drink=t=>"";
 
 function render(){
   const m=/^#([a-z0-9]{8})$/.exec(location.hash);
   const n=m?HS.indexOf(h(m[1],11))+1:0;
   if(!n){seal.textContent="?";if(m)view.innerHTML=`<p class="tag">Código inválido</p><h1>Este envelope não existe</h1><p class="note">Lê outra vez o QR code do teu envelope.</p>`;return}
   seal.textContent=n;
-  const pos=(n-1)%N_LET, rd=RD[pos][Math.floor((n-1)/N_LET)%2], ci=(n-1)%CH.length, ch=CH[ci];
+  const rw=RW[A[n-1]], ci=CA[n-1], ch=CH[ci];
   const st=load(n);
-  if(st.letter) return done(n,pos,st.letter,false);
-  if(st.ok) return riddle(n,pos,rd,st);
+  if(st.r) return done(n,st.k,st.r);
+  if(st.ok) return riddle(n,rw,st);
   view.innerHTML=`${steps(0)}<h1>O teu desafio</h1>
    <p class="task">${esc(ch)}</p>${drink(ch)}
    <form id="f"><label class="note" for="pin">Para cumprir: grava um vídeo ou chama alguém do carro para ver. Depois, alguém do carro confirma com o código.</label>
@@ -153,24 +122,26 @@ function render(){
     else document.getElementById("msg").textContent="Código errado. Chama alguém do carro!"};
 }
 
-function riddle(n,pos,rd,st){
-  view.innerHTML=`${steps(1)}<p class="tag">Envelope ${n} · charada</p><h1>Letra ${pos+1} de ${N_LET}</h1>
-   <p class="task">${esc(rd[0])}</p><p class="note">A letra que procuras é a primeira letra da resposta.</p>
+function riddle(n,rw,st){
+  view.innerHTML=`${steps(1)}<p class="tag">Envelope ${n} · charada</p><h1>Resolve a charada</h1>
+   <p class="task">${esc(rw[0])}</p><p class="note">Acerta para descobrires o que ganhaste: uma letra do nome, uma pista ou um enigma.</p>
    <form id="f"><input id="ans" autocomplete="off" autocapitalize="off" placeholder="A tua resposta">
-   <button>Responder</button><p class="msg" id="msg">${st.t>=3?"Pista: "+esc(rd[1]):""}</p></form>`;
+   <button>Responder</button><p class="msg" id="msg">${st.t>=3?"Pista: "+esc(rw[1]):""}</p></form>`;
   document.getElementById("f").onsubmit=e=>{e.preventDefault();
-    const v=norm(document.getElementById("ans").value);
-    if(v&&rd[2].includes(h(v))){const L=v[0].toUpperCase();save(n,{ok:1,letter:L});done(n,pos,L,true)}
+    const v=norm(document.getElementById("ans").value), hv=v?h(v):"", hit=rw[3].find(x=>x[0]===hv);
+    if(hit){const r=dec(hit[1],v);save(n,{ok:1,k:rw[2],r});done(n,rw[2],r)}
     else{st.t=(st.t||0)+1;save(n,st);
-      document.getElementById("msg").textContent=st.t>=3?"Pista: "+rd[1]:`Não é isso. Tentativa ${st.t} de 3 antes da pista.`}};
+      document.getElementById("msg").textContent=st.t>=3?"Pista: "+rw[1]:`Não é isso. Tentativa ${st.t} de 3 antes da pista.`}};
 }
 
-function done(n,pos,L,fresh){
-  view.innerHTML=`${steps(2)}<p class="tag">Envelope ${n} · letra desbloqueada</p><h1>Acertaste!</h1>
-   <div class="letter">${esc(L)}</div>
-   <div class="pos">${Array.from({length:N_LET},(_,i)=>`<span class="${i===pos?"hit":""}">${i===pos?esc(L):""}</span>`).join("")}</div>
-   <p class="task">É a letra ${pos+1} de ${N_LET} do nome.</p>
-   <p class="note">Junta-a às letras da tua mesa e tentem adivinhar o nome antes da revelação!</p>`;
+function done(n,k,r){
+  const top=`${steps(2)}<p class="tag">Envelope ${n} · desbloqueado</p>`;
+  if(k==="L") view.innerHTML=`${top}<h1>Ganhaste uma letra!</h1>
+   <div class="letter">${esc(r)}</div>
+   <p class="note">É uma das letras do nome. Junta-a às da tua mesa e tentem adivinhar o nome antes da revelação!</p>`;
+  else view.innerHTML=`${top}<h1>${k==="E"?"Ganhaste um enigma!":"Ganhaste uma pista!"}</h1>
+   <p class="reward">${esc(r)}</p>
+   <p class="note">${k==="E"?"Resolve-o para saberes onde fica uma das letras do nome.":"Partilha-a com a tua mesa e usem-na para adivinhar o nome."}</p>`;
 }
 
 window.addEventListener("hashchange",render);
