@@ -142,7 +142,7 @@ function render(){
   const st=load(n);
   if(st.letter) return done(n,pos,st.letter,false);
   if(st.ok) return riddle(n,pos,rd,st);
-  view.innerHTML=`${steps(0)}<p class="tag">Envelope ${n} · desafio n.º ${ci+1}</p><h1>O teu desafio</h1>
+  view.innerHTML=`${steps(0)}<h1>O teu desafio</h1>
    <p class="task">${esc(ch)}</p>${drink(ch)}
    <form id="f"><label class="note" for="pin">Cumpriste? Chama alguém da organização para validar.</label>
    <input id="pin" inputmode="numeric" autocomplete="off" placeholder="Código do desafio n.º ${ci+1}" maxlength="8">
