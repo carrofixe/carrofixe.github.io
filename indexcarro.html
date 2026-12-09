@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Envelope Secreto</title>
+<meta name="claude:search" content="Jogo de festa com envelopes numerados: cada envelope abre um desafio, um organizador valida-o com um código e o jogador recebe uma charada. Acertar a charada revela uma letra de um nome secreto. Visual de envelope de Natal vermelho com selo dourado, pensado para telemóvel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festivo, rápido, legível num jantar barulhento
+   IDEA: um envelope de Natal lacrado que se abre por etapas
+   PICTURE: o próprio cartão-envelope com selo dourado e número grande
+   COLOUR and TYPE: vermelho natalício dominante, verde-pinho de apoio, dourado como acento; Archivo Black + Inter
+   LAYOUT: uma coluna centrada, cartão no topo, ações por baixo */
+:root{color-scheme:light dark;--bg:light-dark(#b3121f,#3a060b);--card:light-dark(#fffaf3,#1d1416);--ink:light-dark(#1d1012,#fbefe9);--mut:light-dark(#6f5458,#c9aeb1);--pine:light-dark(#0f5132,#7fd1a6);--gold:#d9a521;--line:light-dark(#ecd9cf,#3d2a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;justify-content:center;padding:clamp(16px,5vw,48px) 16px}
+h1,h2,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{width:100%;max-width:520px}
+.env{position:relative;background:var(--card);border-radius:18px;box-shadow:0 18px 40px #0006;overflow:hidden}
+.flap{height:120px;background:linear-gradient(160deg,var(--pine),#0a3a24);clip-path:polygon(0 0,100% 0,100% 30%,50% 100%,0 30%);position:relative}
+.seal{position:absolute;left:50%;top:78px;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d27a,var(--gold) 55%,#9b7210);display:grid;place-items:center;color:#4a3205;font:24px "Archivo Black",sans-serif;box-shadow:0 6px 14px #0005;z-index:2}
+.body{padding:58px clamp(18px,5vw,32px) 28px}
+.tag{color:var(--mut);font-weight:600;font-size:14px;text-align:center;margin:0 0 6px}
+h1{font-size:clamp(28px,7vw,40px);text-align:center;margin-bottom:18px}
+.task{font-size:20px;font-weight:600;text-align:center;margin:0 0 8px}
+.note{color:var(--mut);font-size:14px;text-align:center;margin:0}
+.steps{display:flex;gap:6px;justify-content:center;margin:0 0 18px;padding:0;list-style:none}
+.steps li{width:34px;height:6px;border-radius:3px;background:var(--line)}.steps li.on{background:var(--gold)}
+form{display:grid;gap:10px;margin-top:22px}
+input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);text-align:center;min-height:50px}
+input:focus{outline:none;border-color:var(--gold)}
+button{font:600 17px Inter,sans-serif;min-height:50px;border:0;border-radius:12px;background:var(--pine);color:#fff;cursor:pointer}
+:root[data-theme=dark] button{color:#08261a}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#08261a}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msg{min-height:22px;text-align:center;font-size:15px;font-weight:600;color:var(--bg);margin:0}
+.letter{font-size:clamp(110px,34vw,170px);text-align:center;color:var(--bg);margin:6px 0 4px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+.pos{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}
+.pos span{width:38px;height:46px;border-radius:8px;border:2px dashed var(--line);display:grid;place-items:center;font:20px "Archivo Black",sans-serif}
+.pos span.hit{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.foot{color:#fff;opacity:.8;font-size:13px;text-align:center;margin-top:16px}
+</style>
+<main class="wrap">
+  <div class="env">
+    <div class="flap"></div>
+    <div class="seal" id="seal">?</div>
+    <div class="body" id="view">
+      <p class="tag">Jantar de revelação</p>
+      <h1>Encontraste um envelope?</h1>
+      <p class="note">Lê o QR code que está dentro do envelope debaixo do teu banco para abrires o teu desafio.</p>
+    </div>
+  </div>
+  <p class="foot">Desafio → organizador valida → charada → letra do nome</p>
+</main>
+<script>
+{
+const N_LET=6, PIN_H="aa47779uxp";
+const HS=["1v4kgundqma","1t1hrobvons","lmk033t9ty","24si0gd0h3q","17ngaq0eb36","mr65yuega2","vqku94qzm5","26ivm4wmiqg","amip764eyj","jayy3auoje","crlob3zkkg","s7lze0xh28","206s5ww5hr2","2updf6vrpw","1qrbvcxsm6r","1o9fibl4lye","1mwlke7fw6r","wx4evqecmb","12l2ccohp8v","26flf1lnzk3","14u9xubb8yl","1q62dmhhzl4","4ax0njb8c1","1f2017ae5fa","fspwbupmp8","17rqbingxdv","y816dyrpx6","1j93q7zvsg0","1b3q2hvnio1","ic6bdr5ucp","2gnbzk9x1bj","36qtkpzyho","18gtdckbi36","1ltobt2a72k","1ibi67fmln4","97eqnkuopj","20ros1bv3t7","10ialmkdxch","1aue85qmcr6","2db2xww5sod","ebvhk3p62","kzkd8z4vmm","22xkumu4t49","pqz0a6mrdm","9zla0juwck","13pxrj0kwfd","1ync9dbem4t","1tv6bl0uo2y","edk6t9bpx1","1nhrp7v54i","21i7knrb5xk","7l5ata6et4","roxscun67e","1o2skl9wble","yoeqqvxjum","xv86st3eax","225mr2dr7l7","udz05d2wsa","gh0uabt981","22tnfowddno","1dtticm5i2y","2b0w9kvg7la","19m0rurjpp2","hiz2jccddc","l3xehlkvbl","180j9cy0x0x","20sosk14ywn","65bsw3ocrj","xrbdv92ddv","27ijv62evw3","15veb34tifr","12c07ar8yyn","11a08fr9ajv","87cfor5spx","dvchn54ozr","17gx9174lt4","1sixub2fxsu","10m912olft5","zpdzdzp3jw","1zemyg86wn4","n08zzo655h","1s2umay7nex","18r2ph7tcsh","bevrr0kozu","6znpf3vndp","1erei3o3yv3","1gw5yse1w82","117gpa7tig4","2dyjf3g8xyp","yjdt5bbiy0","1u94ybykn72","xrud3otbb0","2bioqsycjy1","55hlyo6vqs","6m7wllwulx","m8n9t87mic","2ac4cupc10z","11bt168qaxo","1dgjar4kbg2","10cgaomm0y7"];
+const h=(s,seed=7)=>{let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+
+const CH=[
+"Bebe 2 penáltis de cerveja sem pousar o copo.",
+"Faz alguém do carro dizer a palavra «batina» sem lha pedires diretamente.",
+"Canta o refrão de uma música da Queima para a tua mesa.",
+"Tira uma selfie com 5 pessoas de mesas diferentes.",
+"Faz um brinde ao carro com um discurso de 15 segundos.",
+"Consegue que alguém do carro te assine um guardanapo.",
+"Imita um professor até a tua mesa adivinhar quem é.",
+"Põe a tua mesa inteira a gritar o grito do curso.",
+"Faz alguém do carro rir em 30 segundos.",
+"Brinda com alguém de outra mesa que ainda não conheças.",
+"Descobre o curso de 3 pessoas do carro.",
+"Pedra-papel-tesoura à melhor de 3 com quem está à tua esquerda: quem perder bebe um penálti.",
+"Faz alguém do carro dizer «Coimbra tem mais encanto».",
+"Diz 3 vezes seguidas sem te enganar: «O rato roeu a rolha da garrafa do rei da Rússia».",
+"Convence alguém de outra mesa a trocar de lugar contigo durante 2 minutos.",
+"Dança 10 segundos de pé ao lado da tua mesa, com música escolhida pela mesa.",
+"Bebe um penálti de braço dado com alguém do carro.",
+"Faz alguém do carro dizer «Feliz Natal».",
+"Conta uma piada à mesa: pelo menos uma pessoa tem de rir.",
+"Inventa um aperto de mão secreto e faz-o com 5 pessoas.",
+"Faz alguém do carro dizer uma palavra em inglês sem lha pedires.",
+"Junta 4 pessoas de mesas diferentes para um brinde coletivo.",
+"Diz o nome de 5 cadeiras do teu curso em 10 segundos.",
+"Fala só em inglês durante 3 minutos.",
+"Faz uma declaração de amor dramática ao copo da pessoa ao teu lado.",
+"Faz alguém do carro dizer «praxe».",
+"Bebe 2 penáltis: um à tua escolha e outro escolhido pela mesa.",
+"Escreve um verso de 2 linhas sobre o carro e lê-o em voz alta.",
+"Consegue que alguém do carro te faça um elogio.",
+"Dá high-five a 10 pessoas em 1 minuto.",
+"Imita um animal até a tua mesa adivinhar qual é.",
+"Faz alguém do carro dizer «Queima».",
+"Diz o alfabeto ao contrário, de Z até P, sem te enganares.",
+"Fica em pose de estátua 30 segundos enquanto a mesa te tenta fazer rir.",
+"Bebe um penálti com a mão que não usas.",
+"Faz alguém do carro dizer o nome de um filme de Natal.",
+"Inventa um grito para o carro e põe 3 pessoas a gritá-lo contigo.",
+"Faz um pedido de casamento falso a alguém da mesa, com um guardanapo como anel.",
+"Faz alguém do carro dizer «logótipo».",
+"Organiza um comboio à volta da mesa com pelo menos 4 pessoas."];
+
+/* charadas por posição da letra: [texto, pista, hashes das respostas aceites] */
+const RD=[
+ [["Rolo pela mesa e decido o teu destino com um número de 1 a 6.","Usa-se nos jogos de tabuleiro.",["1s0m9dacbfd"]],
+  ["Sou o departamento onde as noites se passam a compilar código.","Fica no Polo II e tem três letras.",["1hndmnqqhxh","16vzqbe5x4l"]]],
+ [["Fico lá em cima, onde mora a Universidade; o meu contrário é a Baixa.","Sobe-se pelas Escadas Monumentais.",["evx0ssp80e","1poaq85kctv","2dabybgt0d4"]],
+  ["Sou o que bebe quem já bebeu penáltis a mais.","Sai da torneira.",["1wl9ncfwgsu"]]],
+ [["Andamos de capa e batina, com guitarras e pandeiretas, a cantar de mesa em mesa.","Estudantina, Feminina, Académica… somos uma ___.",["94mr7ujvsv","20iqsuey51a"]],
+  ["Sou de pedra, tenho relógio e o meu sino chama-se Cabra.","Vês-me de quase toda a cidade.",["1vwin3fbmpr","11a890dfb7y","24myvg66la9"]]],
+ [["Um 10 já me chega: sou o que todos querem ver na pauta.","O contrário de chumbado.",["23npetpi3l7","la2x80aotb","2y8z1iuzi8","usdk64ycba"]],
+  ["Sou a casa dos estudantes de Coimbra e a minha sigla tem três letras.","Também é o nome de um clube de futebol.",["t043hkmeel","1m25cnkhh10","1fllmiqch5k","2ahnu65y243"]]],
+ [["Canto-me de noite nas escadas da Sé Velha e abro a Queima das Fitas.","Monumental, de capas pelos ombros.",["iujsst473a","1qnk0xjy9xd"]],
+  ["Sou Velha ou sou Nova, mas sou sempre catedral em Coimbra.","Só tenho duas letras.",["kgx97ngrt3","jjt3d9tpdx","250k9waxrnh","vh67gx66ds"]]],
+ [["Venho depois da sexta e antes da ressaca de domingo.","Dia de jantares e saídas.",["1du3o3h0rta"]],
+  ["Sou o 10 dito por extenso: nem bom nem mau, mas chego.","Na escala antiga vem antes de «Bom».",["1e4qaxdq7h4"]]]];
+
+const view=document.getElementById("view"), seal=document.getElementById("seal");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="envq-";
+const load=n=>{try{return JSON.parse(localStorage.getItem(KEY+n))||{}}catch(e){return{}}};
+const save=(n,o)=>{try{localStorage.setItem(KEY+n,JSON.stringify(o))}catch(e){}};
+const steps=k=>`<ul class="steps">${[0,1,2].map(i=>`<li class="${i<=k?"on":""}"></li>`).join("")}</ul>`;
+const drink=t=>/penálti/.test(t)?`<p class="note">Não bebes? Troca por sumo ou água, vale igual.</p>`:"";
+
+function render(){
+  const m=/^#([a-z0-9]{8})$/.exec(location.hash);
+  const n=m?HS.indexOf(h(m[1],11))+1:0;
+  if(!n){seal.textContent="?";if(m)view.innerHTML=`<p class="tag">Código inválido</p><h1>Este envelope não existe</h1><p class="note">Lê outra vez o QR code do teu envelope.</p>`;return}
+  seal.textContent=n;
+  const pos=(n-1)%N_LET, rd=RD[pos][Math.floor((n-1)/N_LET)%2], ch=CH[(n-1)%CH.length];
+  const st=load(n);
+  if(st.letter) return done(n,pos,st.letter,false);
+  if(st.ok) return riddle(n,pos,rd,st);
+  view.innerHTML=`${steps(0)}<p class="tag">Envelope ${n} · desafio</p><h1>O teu desafio</h1>
+   <p class="task">${esc(ch)}</p>${drink(ch)}
+   <form id="f"><label class="note" for="pin">Cumpriste? Chama alguém da organização para validar.</label>
+   <input id="pin" inputmode="numeric" autocomplete="off" placeholder="Código do organizador" maxlength="8">
+   <button>Validar desafio</button><p class="msg" id="msg"></p></form>`;
+  document.getElementById("f").onsubmit=e=>{e.preventDefault();
+    const v=document.getElementById("pin").value.trim();
+    if(h(v,3)===PIN_H){save(n,{ok:1,t:0});render()}
+    else document.getElementById("msg").textContent="Código errado. Só a organização o sabe!"};
+}
+
+function riddle(n,pos,rd,st){
+  view.innerHTML=`${steps(1)}<p class="tag">Envelope ${n} · charada</p><h1>Letra ${pos+1} de ${N_LET}</h1>
+   <p class="task">${esc(rd[0])}</p><p class="note">A letra que procuras é a primeira letra da resposta.</p>
+   <form id="f"><input id="ans" autocomplete="off" autocapitalize="off" placeholder="A tua resposta">
+   <button>Responder</button><p class="msg" id="msg">${st.t>=3?"Pista: "+esc(rd[1]):""}</p></form>`;
+  document.getElementById("f").onsubmit=e=>{e.preventDefault();
+    const v=norm(document.getElementById("ans").value);
+    if(v&&rd[2].includes(h(v))){const L=v[0].toUpperCase();save(n,{ok:1,letter:L});done(n,pos,L,true)}
+    else{st.t=(st.t||0)+1;save(n,st);
+      document.getElementById("msg").textContent=st.t>=3?"Pista: "+rd[1]:`Não é isso. Tentativa ${st.t} de 3 antes da pista.`}};
+}
+
+function done(n,pos,L,fresh){
+  view.innerHTML=`${steps(2)}<p class="tag">Envelope ${n} · letra desbloqueada</p><h1>Acertaste!</h1>
+   <div class="letter">${esc(L)}</div>
+   <div class="pos">${Array.from({length:N_LET},(_,i)=>`<span class="${i===pos?"hit":""}">${i===pos?esc(L):""}</span>`).join("")}</div>
+   <p class="task">É a letra ${pos+1} de ${N_LET} do nome.</p>
+   <p class="note">Junta-a às letras da tua mesa e tentem adivinhar o nome antes da revelação!</p>`;
+}
+
+window.addEventListener("hashchange",render);
+render();
+}
+</script>
+</body>
+</html>
