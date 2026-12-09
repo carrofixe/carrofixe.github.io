@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <p class="note">Lê o QR code que está dentro do envelope debaixo do teu banco para abrires o teu desafio.</p>
     </div>
   </div>
-  <p class="foot">Desafio → organizador valida → charada → letra do nome</p>
+  <p class="foot">Desafio → alguém do carro confirma → charada → letra do nome</p>
 </main>
 <script>
 {
@@ -144,13 +144,13 @@ function render(){
   if(st.ok) return riddle(n,pos,rd,st);
   view.innerHTML=`${steps(0)}<h1>O teu desafio</h1>
    <p class="task">${esc(ch)}</p>${drink(ch)}
-   <form id="f"><label class="note" for="pin">Cumpriste? Chama alguém da organização para validar.</label>
+   <form id="f"><label class="note" for="pin">Cumpriste? Chama alguém do carro para confirmar o desafio.</label>
    <input id="pin" inputmode="numeric" autocomplete="off" placeholder="Código do desafio n.º ${ci+1}" maxlength="8">
-   <button>Validar desafio</button><p class="msg" id="msg"></p></form>`;
+   <button>Confirmar desafio</button><p class="msg" id="msg"></p></form>`;
   document.getElementById("f").onsubmit=e=>{e.preventDefault();
     const v=document.getElementById("pin").value.trim();
     if(h(v,3)===CODE_H[ci]){save(n,{ok:1,t:0});render()}
-    else document.getElementById("msg").textContent="Código errado. Pede a um organizador!"};
+    else document.getElementById("msg").textContent="Código errado. Chama alguém do carro!"};
 }
 
 function riddle(n,pos,rd,st){
