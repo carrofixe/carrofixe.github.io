@@ -71,18 +71,18 @@ const h=(s,seed=7)=>{let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0;i<s.len
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 
 const CH=[
-"Competição de penáltis contra alguém do carro.",
+"Competição de 2 penáltis contra alguém do carro.",
 "Jogo do odd contra o Pinto (de 1 a 5): se o Pinto perder, bebe um penálti.",
 "Faz o hat trick.",
-"Bebe um penálti a fazer a cascata.",
-"Bebe um penálti sem usar as mãos.",
-"Pedra-papel-tesoura com outra pessoa: quem perder bebe um penálti. Só é validado depois de o penálti ser bebido.",
-"Penálti em cadeia com mais duas pessoas.",
-"Convence pelo menos 6 pessoas a fazerem um penálti de grupo.",
+"Bebe 2 penáltis a fazer a cascata.",
+"Bebe 2 penáltis sem usar as mãos.",
+"Pedra-papel-tesoura à melhor de 3 com outra pessoa: quem perder bebe 2 penáltis e quem ganhar bebe 1. Só é validado depois de beberem.",
+"Penálti em cadeia com mais 3 pessoas (4 no total).",
+"Convence pelo menos 6 pessoas a fazerem 2 penáltis de grupo contigo.",
 "Escolhe um parceiro de copo: até ao fim do jantar, sempre que bebes, ele também bebe. Para validar, bebem os dois um penálti.",
 "Tira uma selfie com um empregado de mesa.",
-"Come o jantar inteiro só com a faca: dá o teu garfo a alguém do carro.",
-"Bebe um penálti com alguém da mesa oposta (não pode ser da mesma fila), cada um no seu lugar.",
+"Bebe um penálti com um funcionário do restaurante.",
+"Bebe 2 penáltis com alguém da mesa oposta (não pode ser da mesma fila), cada um no seu lugar.",
 "Bebe 2 penáltis.",
 "Competição de penáltis com palhinha contra alguém: só é validado se ganhares."
 ];
